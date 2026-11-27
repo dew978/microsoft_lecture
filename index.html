@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>복습 게임 프롬프트</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* One step per screen: copy button on top, the prompt, then the next-step button. Colors follow the lecture deck. */
+:root {
+  --bg: #F6F3EC;
+  --card: #FFFDF8;
+  --ink: #17162B;
+  --soft: #5A5670;
+  --line: #D9D2C2;
+  --violet: #5B3FE0;
+  --violet-ink: #FFFFFF;
+  --amber: #F5B83D;
+  --ok: #2E6B47;
+  --display: 'Do Hyeon', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+  --body: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #17162B; --card: #221F3D; --ink: #F3F0E8; --soft: #B9B4D6; --line: #3A3766;
+    --violet: #8F7BFF; --violet-ink: #120F2A; --amber: #F5B83D; --ok: #7BD3A0; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #17162B; --card: #221F3D; --ink: #F3F0E8; --soft: #B9B4D6; --line: #3A3766;
+  --violet: #8F7BFF; --violet-ink: #120F2A; --amber: #F5B83D; --ok: #7BD3A0; color-scheme: dark;
+}
+html, body { height: 100%; }
+* { margin: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body);
+  font-size: 17px; line-height: 1.6;
+}
+.screen {
+  min-height: 100%; box-sizing: border-box;
+  max-width: 760px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 20px 24px;
+  display: flex; flex-direction: column; gap: 18px;
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.where { font-family: var(--display); font-size: 22px; color: var(--violet); letter-spacing: .02em; }
+.dots { display: flex; gap: 6px; }
+.dots a { width: 10px; height: 10px; border-radius: 50%; background: var(--line); display: block; }
+.dots a[aria-current="step"] { background: var(--violet); }
+.dots a:focus-visible { outline: 2px solid var(--violet); outline-offset: 2px; }
+button { font: inherit; cursor: pointer; border: 0; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.copy {
+  width: 100%; padding: 16px; border-radius: 14px;
+  background: var(--violet); color: var(--violet-ink);
+  font-family: var(--display); font-size: 24px; letter-spacing: .02em;
+}
+.copy.done { background: var(--ok); }
+h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.2; margin: 6px 0 0; text-wrap: balance; }
+.prompt {
+  flex: 1; min-width: 0;
+  background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+  padding: 20px 22px; font-size: 18px; line-height: 1.75;
+  white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere;
+  user-select: text;
+}
+.nav { display: flex; gap: 10px; }
+.next, .prev {
+  padding: 16px; border-radius: 14px; font-weight: 700; font-size: 18px;
+  text-decoration: none; text-align: center;
+}
+.next { flex: 1; background: var(--ink); color: var(--bg); }
+.prev { background: transparent; color: var(--soft); border: 1.5px solid var(--line); min-width: 84px; }
+.prev[hidden] { display: none; }
+.hint { font-size: 14px; color: var(--soft); margin: 0; }
+</style>
+</head>
+<body>
+<main class="screen" id="app">
+  <div class="top">
+    <span class="where" id="where">STEP 0</span>
+    <nav class="dots" id="dots" aria-label="단계 이동"></nav>
+  </div>
+  <button class="copy" id="copy" type="button">전체 복사</button>
+  <h1 id="title">기획</h1>
+  <div class="prompt" id="prompt" tabindex="0"></div>
+  <p class="hint" id="hint">복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요.</p>
+  <div class="nav">
+    <a class="prev" id="prev" href="#step0">이전</a>
+    <a class="next" id="next" href="#step1">다음 단계</a>
+  </div>
+</main>
+
+<script>
+const STEPS = [
+  { t: "기획", p: "초등 5학년 수학 복습용 2D 생존 게임을 만들 거야. 아직 코드는 쓰지 마.\nHTML 파일 하나, 외부 라이브러리 없이, 최종 500줄 이내로 만들 수 있는 범위에서 기능을 4단계로 나눠 계획만 짜 줘." },
+  { t: "움직이고 피하기", p: "1단계를 만들어 줘. 방향키로 움직이는 플레이어, 화면 밖에서 나와 따라오는 몬스터, 닿으면 HP가 줄고 0이 되면 GAME OVER.\n전체 코드를 HTML 파일 하나로, 생략 없이 줘." },
+  { t: "공격 · 보석 · 레벨업", p: "이 코드에 자동 공격, 몬스터 처치 시 경험치 보석, 경험치 바, 레벨업을 추가해 줘. 레벨업하면 게임이 멈추고 공격력·공격속도·이동속도 중 하나를 고른다. 전체 코드를 HTML 파일 하나로, 생략 없이 줘." },
+  { t: "레벨업하면 수학 문제", p: "레벨업 카드를 누르면 4지선다 수학 문제가 뜨게 해 줘. 맞히면 능력을 얻고, 틀리면 HP가 15 줄어든다.\n문제는 코드 맨 위 배열에 모아 두어서 나중에 내가 쉽게 바꿀 수 있게 해 줘. 전체 코드를 HTML 파일 하나로, 생략 없이 줘." },
+  { t: "우리 반 문제로 바꾸기", p: "문제 배열을 5학년 1학기 ‘약분과 통분’ 문제 10개로 바꿔 줘. 페이지의 전체 코드를 생략 없이 업데이트해 줘." },
+  { t: "숫자로 재미 조절", p: "QUESTIONS 배열과 레벨업 카드 → 수학 문제 흐름은 그대로 두고, 아래 숫자만 바꿔 줘.\n- 공격 간격 700ms → 300ms\n- 몬스터 체력 2로 고정, 이동속도 0.7~1.2\n- 몬스터 생성 간격 1200ms → 900ms\n- 첫 레벨업 보석 3개, 레벨마다 2개씩 증가\n- 보석은 80px 안에서 빨려 들어온다\n- 몬스터에 닿았을 때 HP 감소 0.15 → 0.05\n페이지의 전체 코드를 생략 없이 업데이트해 줘." },
+  { t: "캐릭터와 피드백", p: "게임 규칙과 QUESTIONS 배열은 그대로 두고 화면과 반응만 다듬어 줘.\n- 플레이어는 🧙, 몬스터는 👾, 보석은 💎, 공격은 ✨ 이모지로 그린다.\n- 몬스터가 맞으면 하얗게 깜빡이고, 처치하면 작은 파티클이 튄다.\n- 시작 화면: 게임 제목, 조작법, [시작] 버튼.\n- 화면 위쪽에 HP 바, 레벨, 생존 시간, 맞힌 문제 수를 표시한다.\n- 문제를 맞히면 “정답! 🎉”을 초록색으로 1초 보여 준다.\n- 틀리면 정답을 빨간색으로 1.5초 보여 준 뒤 게임으로 돌아간다.\n- GAME OVER 화면에 생존 시간과 맞힌 문제 수를 보여 주고 [다시 하기] 버튼을 둔다.\n페이지의 전체 코드를 생략 없이 업데이트해 줘." },
+  { t: "난이도 올리기", p: "QUESTIONS 배열, 화면 디자인, 레벨업 카드 → 수학 문제 흐름은 그대로 두고 난이도만 올려 줘.\n- 플레이어 이동속도 4 → 3, 공격 간격 300 → 450ms\n- 레벨업 보상: 공격속도 −30ms(최소 200), 이동속도 +0.3\n- 몬스터 이동속도 1.0~1.6, 체력 2 + (레벨 ÷ 3)\n- 생성 간격 900ms에서 10초마다 100ms씩 줄고 최소 350ms\n전체 코드를 생략 없이 페이지로 만들어 줘." }
+];
+const $ = (id) => document.getElementById(id);
+const dots = $("dots");
+STEPS.forEach((s, i) => {
+  const a = document.createElement("a");
+  a.href = "#step" + i;
+  a.setAttribute("aria-label", "STEP " + i + " " + s.t);
+  dots.appendChild(a);
+});
+let cur = 0;
+function current() {
+  const m = /^#step([0-7])$/.exec(location.hash);
+  return m ? Number(m[1]) : 0;
+}
+function render() {
+  cur = current();
+  const s = STEPS[cur];
+  $("where").textContent = "STEP " + cur + " / 7";
+  $("title").textContent = s.t;
+  $("prompt").textContent = s.p;
+  document.title = "STEP " + cur + " · " + s.t;
+  [...dots.children].forEach((a, i) => { if (i === cur) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
+  $("prev").hidden = cur === 0;
+  $("prev").href = "#step" + Math.max(0, cur - 1);
+  const last = cur === STEPS.length - 1;
+  $("next").href = last ? "#step0" : "#step" + (cur + 1);
+  $("next").textContent = last ? "처음 단계로" : "다음 단계 · STEP " + (cur + 1);
+  $("hint").textContent = last ? "마지막 단계입니다. 복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요." : "복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요.";
+  resetCopy();
+  window.scrollTo(0, 0);
+}
+let copyTimer;
+function resetCopy() {
+  clearTimeout(copyTimer);
+  $("copy").textContent = "전체 복사";
+  $("copy").classList.remove("done");
+}
+function selectPrompt() {
+  const r = document.createRange();
+  r.selectNodeContents($("prompt"));
+  const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+}
+$("copy").addEventListener("click", () => {
+  const text = STEPS[cur].p;
+  const ok = () => {
+    $("copy").textContent = "복사했습니다";
+    $("copy").classList.add("done");
+    clearTimeout(copyTimer);
+    copyTimer = setTimeout(resetCopy, 2000);
+  };
+  const fallback = () => {
+    selectPrompt();
+    $("copy").textContent = "선택됨 · 길게 눌러 복사하세요";
+  };
+  try {
+    navigator.clipboard.writeText(text).then(ok, fallback);
+  } catch (e) { fallback(); }
+});
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>
