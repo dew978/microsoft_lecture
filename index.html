@@ -58,7 +58,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--amber); outline
   font-family: var(--display); font-size: 24px; letter-spacing: .02em;
 }
 .copy.done { background: var(--ok); }
-h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.2; margin: 6px 0 0; text-wrap: balance; }
+h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1.2; margin: 6px 0 0; text-wrap: balance; word-break: keep-all; }
 .prompt {
   flex: 1; min-width: 0;
   background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
@@ -74,6 +74,12 @@ h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height
 .next { flex: 1; background: var(--ink); color: var(--bg); }
 .prev { background: transparent; color: var(--soft); border: 1.5px solid var(--line); min-width: 84px; }
 .prev[hidden] { display: none; }
+.pre { background: var(--card); border: 1.5px solid var(--violet); border-radius: 16px; padding: 16px 18px 16px 20px; }
+.pre[hidden] { display: none; }
+.pre strong { display: block; font-family: var(--display); font-weight: 400; font-size: 20px; color: var(--violet); margin-bottom: 6px; }
+.pre ol { padding-left: 22px; }
+.pre li { margin: 4px 0; word-break: keep-all; }
+.pre p { margin-top: 8px; font-size: 14px; color: var(--soft); }
 .hint { font-size: 14px; color: var(--soft); margin: 0; }
 </style>
 </head>
@@ -85,6 +91,11 @@ h1 { font-family: var(--display); font-weight: 400; font-size: 34px; line-height
   </div>
   <button class="copy" id="copy" type="button">전체 복사</button>
   <h1 id="title">기획</h1>
+  <section class="pre" id="pre" hidden>
+    <strong>먼저 새 채팅으로 옮기기</strong>
+    <ol id="preList"></ol>
+    <p>대화가 길어지면 Copilot이 코드 조각만 주기 시작합니다. 코드만 들고 새 채팅으로 옮기면 처음처럼 잘 따라옵니다.</p>
+  </section>
   <div class="prompt" id="prompt" tabindex="0"></div>
   <p class="hint" id="hint">복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요.</p>
   <div class="nav">
@@ -102,7 +113,9 @@ const STEPS = [
   { t: "우리 반 문제로 바꾸기", p: "문제 배열을 5학년 1학기 ‘약분과 통분’ 문제 10개로 바꿔 줘. 페이지의 전체 코드를 생략 없이 업데이트해 줘." },
   { t: "숫자로 재미 조절", p: "QUESTIONS 배열과 레벨업 카드 → 수학 문제 흐름은 그대로 두고, 아래 숫자만 바꿔 줘.\n- 공격 간격 700ms → 300ms\n- 몬스터 체력 2로 고정, 이동속도 0.7~1.2\n- 몬스터 생성 간격 1200ms → 900ms\n- 첫 레벨업 보석 3개, 레벨마다 2개씩 증가\n- 보석은 80px 안에서 빨려 들어온다\n- 몬스터에 닿았을 때 HP 감소 0.15 → 0.05\n페이지의 전체 코드를 생략 없이 업데이트해 줘." },
   { t: "캐릭터와 피드백", p: "게임 규칙과 QUESTIONS 배열은 그대로 두고 화면과 반응만 다듬어 줘.\n- 플레이어는 🧙, 몬스터는 👾, 보석은 💎, 공격은 ✨ 이모지로 그린다.\n- 몬스터가 맞으면 하얗게 깜빡이고, 처치하면 작은 파티클이 튄다.\n- 시작 화면: 게임 제목, 조작법, [시작] 버튼.\n- 화면 위쪽에 HP 바, 레벨, 생존 시간, 맞힌 문제 수를 표시한다.\n- 문제를 맞히면 “정답! 🎉”을 초록색으로 1초 보여 준다.\n- 틀리면 정답을 빨간색으로 1.5초 보여 준 뒤 게임으로 돌아간다.\n- GAME OVER 화면에 생존 시간과 맞힌 문제 수를 보여 주고 [다시 하기] 버튼을 둔다.\n페이지의 전체 코드를 생략 없이 업데이트해 줘." },
-  { t: "난이도 올리기", p: "QUESTIONS 배열, 화면 디자인, 레벨업 카드 → 수학 문제 흐름은 그대로 두고 난이도만 올려 줘.\n- 플레이어 이동속도 4 → 3, 공격 간격 300 → 450ms\n- 레벨업 보상: 공격속도 −30ms(최소 200), 이동속도 +0.3\n- 몬스터 이동속도 1.0~1.6, 체력 2 + (레벨 ÷ 3)\n- 생성 간격 900ms에서 10초마다 100ms씩 줄고 최소 350ms\n전체 코드를 생략 없이 페이지로 만들어 줘." }
+  { t: "새 채팅으로 옮겨 난이도 올리기",
+    pre: ["Copilot 왼쪽 위 <b>새로 만들기</b>를 눌러 새 채팅을 연다.", "위 <b>전체 복사</b>를 눌러 새 채팅 입력창에 붙여 넣는다. 아직 보내지 않는다.", "STEP 6 채팅의 페이지에서 <b>코드 복사</b>를 누르고, 입력창 맨 아래 줄에 붙여 넣은 뒤 보낸다."],
+    p: "아래는 내가 만든 수학 생존 게임 HTML 코드야.\nQUESTIONS 배열, 화면 디자인, 레벨업 카드 → 수학 문제 흐름은 그대로 두고 난이도만 올려 줘.\n- 플레이어 이동속도 4 → 3, 공격 간격 300 → 450ms\n- 레벨업 보상: 공격속도 −30ms(최소 200), 이동속도 +0.3\n- 몬스터 이동속도 1.0~1.6, 체력 2 + (레벨 ÷ 3)\n- 생성 간격 900ms에서 10초마다 100ms씩 줄고 최소 350ms\n전체 코드를 생략 없이 페이지로 만들어 줘.\n\n" }
 ];
 const $ = (id) => document.getElementById(id);
 const dots = $("dots");
@@ -123,6 +136,8 @@ function render() {
   $("where").textContent = "STEP " + cur + " / 7";
   $("title").textContent = s.t;
   $("prompt").textContent = s.p;
+  $("pre").hidden = !s.pre;
+  $("preList").innerHTML = s.pre ? s.pre.map((x) => "<li>" + x + "</li>").join("") : "";
   document.title = "STEP " + cur + " · " + s.t;
   [...dots.children].forEach((a, i) => { if (i === cur) a.setAttribute("aria-current", "step"); else a.removeAttribute("aria-current"); });
   $("prev").hidden = cur === 0;
@@ -130,7 +145,7 @@ function render() {
   const last = cur === STEPS.length - 1;
   $("next").href = last ? "#step0" : "#step" + (cur + 1);
   $("next").textContent = last ? "처음 단계로" : "다음 단계 · STEP " + (cur + 1);
-  $("hint").textContent = last ? "마지막 단계입니다. 복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요." : "복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요.";
+  $("hint").textContent = last ? "마지막 단계입니다. 프롬프트 아래에 STEP 6 코드를 붙여 넣은 뒤 보내세요." : "복사한 뒤 Copilot 채팅창에 붙여 넣고 보내세요.";
   resetCopy();
   window.scrollTo(0, 0);
 }
